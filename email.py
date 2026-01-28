@@ -61,9 +61,11 @@ def get_correct_email(email_list: list[str]) -> list[str]:
     """
     valid_emails = []
     valid_domains = [".com", ".ru", ".net"]
+
     for email in email_list:
         if "@" in email and any(email.endswith(domain) for domain in valid_domains):
             valid_emails.append(email)
+
     return valid_emails
 
 
@@ -71,7 +73,12 @@ def create_email(sender: str, recipient: str, subject: str, body: str) -> dict:
     """
     Создает словарь email с базовыми полями.
     """
-    email = {"sender": sender, "recipient": recipient, "subject": subject, "body": body}
+    email = {
+        "sender": sender,
+        "recipient": recipient,
+        "subject": subject,
+        "body": body
+    }
     return email
 
 
@@ -101,7 +108,6 @@ def sender_email(
         *,
         sender="default@study.com"
 ) -> list[dict]:
-
     # 1. Проверить, что список получателей не пустой
     if not recipient_list:
         return []
@@ -109,6 +115,7 @@ def sender_email(
     # 2. Проверить корректность email адресов
     valid_recipients = get_correct_email(recipient_list)
     valid_sender = get_correct_email([sender])
+
     if not valid_recipients or not valid_sender:
         return []
 
@@ -121,6 +128,7 @@ def sender_email(
     # 5. Нормализовать все текстовые данные
     normalized_sender = normalize_addresses(sender)
     valid_recipient_list = []
+
     for recipient in valid_recipients:
         norm_recipient = normalize_addresses(recipient)
         if norm_recipient != normalized_sender:
@@ -135,7 +143,12 @@ def sender_email(
     # 6. Создать письмо для каждого получателя
     emails = []
     for recipient in valid_recipient_list:
-        email = create_email(normalized_sender, recipient, normalized_subject, normalized_message)
+        email = create_email(
+            normalized_sender,
+            recipient,
+            normalized_subject,
+            normalized_message
+        )
 
         # 7. Добавить дату отправки
         email = add_send_date(email)
@@ -154,6 +167,7 @@ def sender_email(
     return emails
 
 
+# Тестовые данные
 test_emails = [
     "user@gmail.com",
     "admin@company.ru",
@@ -174,8 +188,12 @@ test_emails = [
     "   ",
 ]
 
-emails = sender_email(test_emails, "Очень важно",
-                      "Отправь письмо 10 коллегам иначе следуюшие выходные проведешь за работой")
+# Запуск
+emails = sender_email(
+    test_emails,
+    "Очень важно",
+    "Отправь письмо 10 коллегам иначе следуюшие выходные проведешь за работой"
+)
 
 for email in emails:
     print(email["sent_text"])
